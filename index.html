@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Light Realms Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    /* ===== all styles are the same as before – omitted for brevity ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; color: #eef2ff; line-height: 1.5; overflow-x: hidden; min-height: 100vh; background: #0b0812; }
+    .custom-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; background: url('https://i.ibb.co/kgH85J3w/IMG-2009.jpg') center center / cover no-repeat; background-attachment: fixed; }
+    .custom-bg::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(40,10,10,0.7) 0%, rgba(80,20,40,0.6) 50%, rgba(30,10,50,0.8) 100%); pointer-events: none; }
+    .minecraft-particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: hidden; }
+    .pixel { position: absolute; background: rgba(255,120,100,0.7); width: 4px; height: 4px; box-shadow: 0 0 4px #ffaa77; animation: fall linear infinite; }
+    .pixel:nth-child(odd) { background: rgba(255,200,100,0.8); box-shadow: 0 0 5px #ffcc66; }
+    .pixel:nth-child(3n) { background: rgba(200,100,200,0.6); width: 6px; height: 6px; }
+    @keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 0.8; } 80% { opacity: 0.4; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
+    .grid-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 1px, transparent 1px, transparent 8px); pointer-events: none; z-index: -1; }
+    .page-view { display: none; position: relative; z-index: 2; }
+    .page-view.active-page { display: block; animation: fadeSlideUp 0.4s cubic-bezier(0.2,0.9,0.4,1.1); }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .navbar { background: rgba(20,8,25,0.88); backdrop-filter: blur(16px); padding: 12px 28px; position: sticky; top: 0; z-index: 200; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,120,80,0.5); box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+    .logo-area { display: flex; align-items: center; gap: 12px; cursor: pointer; transition: transform 0.2s; }
+    .logo-area:hover { transform: scale(1.02); }
+    .nav-logo { height: 44px; width: auto; border-radius: 12px; object-fit: contain; }
+    .logo-text { font-size: 1.5rem; font-weight: 800; background: linear-gradient(135deg, #FFD699, #FF8866); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .nav-right { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .hamburger { display: none; flex-direction: column; justify-content: space-between; width: 28px; height: 20px; cursor: pointer; }
+    .hamburger span { width: 100%; height: 3px; background: linear-gradient(90deg, #FFB347, #FF6B6B); border-radius: 6px; }
+    .nav-menu { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+    .nav-btn { background: none; border: none; color: #fff0e0; font-weight: 600; font-size: 0.95rem; padding: 6px 0; cursor: pointer; font-family: inherit; position: relative; }
+    .nav-btn::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: linear-gradient(90deg, #FFB347, #FF6B6B); transition: width 0.3s; }
+    .nav-btn:hover::after, .nav-btn.active-tab::after { width: 100%; }
+    .nav-btn.active-tab { color: #FFB347; }
+    .discord-link-nav { background: #5865F2; padding: 6px 16px; border-radius: 40px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.9rem; color: white; text-decoration: none; transition: all 0.2s; box-shadow: 0 4px 12px rgba(88,101,242,0.3); }
+    .discord-link-nav:hover { background: #4752c4; transform: translateY(-2px); }
+    .cart-icon { position: relative; cursor: pointer; font-size: 1.4rem; color: #FFD699; transition: 0.2s; }
+    .cart-icon:hover { color: #FF8A6B; transform: scale(1.05); }
+    .cart-badge { position: absolute; top: -8px; right: -12px; background: #ff6a4a; color: white; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 30px; min-width: 20px; text-align: center; }
+    .user-badge { background: rgba(255,200,150,0.15); padding: 4px 16px; border-radius: 40px; font-size: 0.8rem; font-weight: 600; color: #FFD6A5; border: 1px solid rgba(255,140,100,0.3); display: flex; align-items: center; gap: 8px; }
+    .user-badge i { color: #FF8A6B; }
+    .login-btn { background: none; border: 1px solid #FF8A6B; color: #FFD6A5; padding: 6px 16px; border-radius: 40px; font-weight: 600; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .login-btn:hover { background: rgba(255,140,100,0.2); }
+    @media (max-width: 780px) {
+      .hamburger { display: flex; }
+      .nav-menu { position: fixed; top: 70px; left: -100%; width: 70%; height: calc(100vh - 70px); background: rgba(10,5,20,0.98); backdrop-filter: blur(24px); flex-direction: column; align-items: flex-start; padding: 40px 32px; gap: 28px; transition: left 0.3s ease; border-right: 2px solid #FF6B6B; }
+      .nav-menu.open { left: 0; }
+      .nav-btn { font-size: 1.2rem; width: 100%; }
+      .nav-right { width: 100%; justify-content: space-between; }
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+    .page-section { padding: 60px 0 80px; min-height: calc(100vh - 75px); }
+    .section-title { text-align: center; font-size: 2.8rem; font-weight: 800; margin-bottom: 48px; background: linear-gradient(135deg, #FFE0B5, #FF8A6B, #FF6B9D); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 4s linear infinite; }
+    @keyframes shimmer { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .hero-card { max-width: 1000px; margin: 0 auto; background: rgba(15,8,25,0.75); backdrop-filter: blur(16px); border-radius: 56px; padding: 48px 40px; text-align: center; border: 1px solid rgba(255,140,100,0.5); box-shadow: 0 30px 50px rgba(0,0,0,0.4); }
+    .server-logo-large { width: 140px; margin-bottom: 20px; border-radius: 32px; animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .hero-card h1 { font-size: 3.2rem; font-weight: 800; background: linear-gradient(135deg, #FFE8C5, #FF9A6B, #FF6B8A); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 16px; }
+    .glow-text { color: #FFB347; font-weight: bold; text-shadow: 0 0 8px rgba(255,180,70,0.5); }
+    .server-banner { width: 100%; border-radius: 28px; margin: 24px 0; border: 2px solid rgba(255,120,80,0.6); }
+    .stats-flex { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin: 24px 0; }
+    .stat-pill { background: rgba(0,0,0,0.55); border-radius: 60px; padding: 8px 24px; font-weight: 600; backdrop-filter: blur(4px); }
+    .ip-container { background: rgba(0,0,0,0.55); backdrop-filter: blur(8px); border-radius: 60px; padding: 10px 24px; margin: 20px auto 0; display: inline-flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; border: 1px solid #FFB347; }
+    .ip-text { font-family: monospace; font-size: 1.1rem; font-weight: 700; color: #FFD966; }
+    .copy-ip-btn { background: #FF8A6B; border: none; color: white; font-weight: bold; padding: 4px 16px; border-radius: 40px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .copy-ip-btn:hover { background: #ff6a4a; transform: scale(1.02); }
+    .home-gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 30px 0 20px; }
+    .home-gallery img { max-width: 100%; width: 260px; border-radius: 24px; border: 2px solid rgba(255,140,100,0.5); transition: 0.3s; }
+    .home-gallery img:hover { transform: scale(1.03); box-shadow: 0 15px 30px rgba(0,0,0,0.4); }
+    .discord-button-main { background: linear-gradient(135deg, #5865F2, #4752c4); display: inline-flex; align-items: center; gap: 14px; padding: 14px 38px; border-radius: 60px; font-weight: 700; font-size: 1.1rem; text-decoration: none; color: white; margin-top: 16px; transition: 0.2s; box-shadow: 0 8px 20px rgba(88,101,242,0.4); }
+    .discord-button-main:hover { transform: translateY(-3px); }
+    .ranks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; }
+    .rank-card, .key-card, .tag-card { background: rgba(25,15,35,0.8); backdrop-filter: blur(10px); border-radius: 40px; padding: 28px 20px; border: 1px solid rgba(255,120,100,0.4); transition: all 0.3s cubic-bezier(0.2,0.9,0.4,1.1); text-align: center; }
+    .rank-card:hover, .key-card:hover, .tag-card:hover { transform: translateY(-6px) scale(1.02); border-color: #FF8A6B; box-shadow: 0 20px 35px rgba(0,0,0,0.4); }
+    .rank-img, .key-icon, .coin-img { width: 110px; height: 110px; object-fit: cover; border-radius: 50%; margin: 0 auto 16px; border: 3px solid #FF8A6B; box-shadow: 0 0 15px rgba(255,100,80,0.4); display: block; }
+    .kit-img { width: 160px; height: 160px; object-fit: contain; border-radius: 20px; border: 3px solid #FFD966; margin: 12px auto; display: block; background: rgba(0,0,0,0.3); box-shadow: 0 0 20px rgba(255,200,100,0.4); }
+    .rank-name { font-size: 1.7rem; font-weight: 800; }
+    .rank-price { font-size: 1.4rem; color: #FFB347; margin: 8px 0; }
+    .perks-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0; }
+    .perk-badge { background: rgba(255,200,150,0.12); padding: 4px 12px; border-radius: 40px; font-size: 0.7rem; }
+    .buy-btn { background: linear-gradient(95deg, #f0b429, #ff6a4a); border: none; color: white; font-weight: 800; padding: 12px; border-radius: 60px; width: 100%; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .buy-btn:hover { transform: scale(1.02); box-shadow: 0 5px 15px rgba(255,100,80,0.5); }
+    .keys-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; }
+    .tags-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 20px; }
+    .tag-card { border-radius: 60px; padding: 16px; }
+    .tag-icon { width: 56px; height: 56px; object-fit: cover; border-radius: 50%; border: 2px solid #FF8A6B; margin: 0 auto 10px; display: block; background: #1e1a2f; }
+    .tag-name { font-size: 1.3rem; font-weight: 800; background: linear-gradient(135deg, #FFD6A5, #FF8A6B); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 10px; }
+    .coins-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 24px; }
+    .coin-card { background: rgba(255,255,245,0.92); backdrop-filter: blur(4px); border-radius: 48px; padding: 24px 16px; text-align: center; color: #1e1a2f; transition: 0.3s; }
+    .coin-card:hover { transform: translateY(-6px) scale(1.02); }
+    .coin-amount { font-size: 1.6rem; font-weight: 800; }
+    .coin-price { font-size: 1.2rem; color: #2c6e2f; background: #e0f0e0; display: inline-block; padding: 4px 20px; border-radius: 60px; margin: 8px 0; }
+    .orb-info { background: rgba(255,200,150,0.15); backdrop-filter: blur(8px); border-radius: 40px; padding: 24px; margin-bottom: 40px; text-align: center; }
+    .cart-container { max-width: 900px; margin: 0 auto; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; background: rgba(25,15,35,0.7); padding: 16px 24px; border-radius: 30px; margin-bottom: 12px; border-left: 4px solid #FF8A6B; }
+    .cart-item-info { display: flex; flex-direction: column; }
+    .cart-item-name { font-weight: 700; font-size: 1.1rem; }
+    .cart-item-price { color: #FFB347; font-weight: 600; }
+    .remove-btn { background: rgba(255,80,80,0.2); border: 1px solid #ff5555; color: #ff7777; padding: 4px 16px; border-radius: 40px; cursor: pointer; transition: 0.2s; font-weight: 600; }
+    .remove-btn:hover { background: rgba(255,80,80,0.4); }
+    .cart-total { text-align: right; font-size: 1.6rem; font-weight: 800; margin: 24px 0; padding: 20px; border-top: 2px solid rgba(255,200,150,0.3); }
+    .cart-total span { color: #FFB347; }
+    .checkout-btn { background: linear-gradient(95deg, #f0b429, #ff6a4a); border: none; color: white; font-weight: 800; padding: 16px 48px; border-radius: 60px; cursor: pointer; transition: 0.2s; font-size: 1.2rem; font-family: inherit; margin-top: 10px; }
+    .checkout-btn:hover { transform: scale(1.02); box-shadow: 0 5px 25px rgba(255,100,80,0.5); }
+    .empty-cart { text-align: center; padding: 60px 20px; }
+    .empty-cart i { font-size: 4rem; color: #FF8A6B; opacity: 0.4; margin-bottom: 16px; }
+    .checkout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .checkout-summary { background: rgba(25,15,35,0.8); backdrop-filter: blur(10px); border-radius: 40px; padding: 32px; border: 1px solid rgba(255,140,100,0.4); }
+    .checkout-summary h3 { font-size: 1.5rem; margin-bottom: 16px; color: #FFD6A5; }
+    .checkout-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .checkout-total { font-size: 1.8rem; font-weight: 800; margin-top: 20px; padding-top: 16px; border-top: 2px solid #FFB347; }
+    .checkout-total span { color: #FFB347; }
+    .checkout-form-details input[type="text"] { width:100%; padding:12px 16px; border-radius:30px; border:1px solid #3a2a4a; background:rgba(0,0,0,0.4); color:white; margin-bottom:10px; font-family:inherit; outline:none; }
+    .checkout-form-details input[type="text"]:focus { border-color:#FF8A6B; }
+    .payment-instructions { background: rgba(25,15,35,0.8); backdrop-filter: blur(10px); border-radius: 40px; padding: 32px; border: 1px solid rgba(255,140,100,0.4); }
+    .payment-instructions h3 { font-size: 1.5rem; margin-bottom: 16px; color: #FFD6A5; }
+    .payment-instructions ol { padding-left: 20px; margin: 16px 0; }
+    .payment-instructions li { margin-bottom: 12px; line-height: 1.6; }
+    .payment-instructions li strong { color: #FFB347; }
+    .qr-placeholder { background: rgba(0,0,0,0.4); border-radius: 24px; padding: 20px; text-align: center; border: 2px dashed #FF8A6B; margin: 20px 0; }
+    .qr-placeholder i { font-size: 4rem; color: #FFB347; margin-bottom: 8px; }
+    .qr-placeholder p { color: #aaa; font-size: 0.9rem; }
+    .upload-proof-area { background:rgba(0,0,0,0.3); border-radius:20px; padding:20px; border:1px dashed #FF8A6B; text-align:center; margin-top:10px; }
+    .upload-proof-area input[type="file"] { color:white; margin:10px auto; display:block; max-width:100%; }
+    .upload-proof-area #paymentProofPreview { margin-top:10px; display:none; }
+    .upload-proof-area #paymentProofPreview img { max-width:100%; max-height:200px; border-radius:12px; border:2px solid #FFB347; }
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); z-index: 999; justify-content: center; align-items: center; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: #1e1429; border-radius: 40px; padding: 40px; max-width: 420px; width: 90%; border: 1px solid #FF8A6B; box-shadow: 0 30px 60px rgba(0,0,0,0.6); }
+    .modal-box h2 { color: #FFD6A5; margin-bottom: 20px; text-align: center; }
+    .modal-box input { width: 100%; padding: 14px 18px; border-radius: 30px; border: 1px solid #3a2a4a; background: rgba(0,0,0,0.4); color: white; font-size: 1rem; margin-bottom: 14px; outline: none; font-family: inherit; }
+    .modal-box input:focus { border-color: #FF8A6B; }
+    .modal-box button { width: 100%; padding: 14px; border-radius: 60px; border: none; background: linear-gradient(95deg, #f0b429, #ff6a4a); color: white; font-weight: 800; font-size: 1.1rem; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .modal-box button:hover { transform: scale(1.02); }
+    .modal-close { float: right; background: none; border: none; color: #aaa; font-size: 1.8rem; cursor: pointer; transition: 0.2s; }
+    .modal-close:hover { color: white; transform: rotate(90deg); }
+
+    /* Admin panel */
+    .admin-panel { display: none; background: rgba(25,15,35,0.9); backdrop-filter: blur(10px); border-radius: 40px; padding: 32px; border: 2px solid #FFB347; margin-top: 30px; }
+    .admin-panel.visible { display: block; }
+    .admin-panel h2 { color: #FFD6A5; font-size: 1.8rem; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+    .admin-panel h2 i { color: #FFB347; }
+    .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .admin-stat-card { background: rgba(0,0,0,0.4); border-radius: 20px; padding: 16px; text-align: center; border: 1px solid rgba(255,200,150,0.2); }
+    .admin-stat-card .number { font-size: 2rem; font-weight: 800; color: #FFB347; }
+    .admin-stat-card .label { font-size: 0.8rem; color: #aaa; margin-top: 4px; }
+    .admin-table-wrap { overflow-x: auto; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .admin-table th { background: rgba(255,200,150,0.15); color: #FFD6A5; padding: 12px 16px; text-align: left; border-bottom: 2px solid #FFB347; }
+    .admin-table td { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
+    .admin-table tr:hover td { background: rgba(255,200,150,0.05); }
+    .status-badge { padding: 4px 14px; border-radius: 30px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
+    .status-pending { background: rgba(255,180,50,0.25); color: #FFB347; }
+    .status-completed { background: rgba(50,255,100,0.2); color: #66ff88; }
+    .status-cancelled { background: rgba(255,80,80,0.2); color: #ff6666; }
+    .admin-status-select { background: rgba(0,0,0,0.5); color: white; border: 1px solid #3a2a4a; border-radius: 30px; padding: 4px 12px; font-family: inherit; font-size: 0.8rem; cursor: pointer; }
+    .admin-status-select:focus { border-color: #FF8A6B; outline: none; }
+    .admin-view-proof { background: rgba(255,200,150,0.15); border: 1px solid #FF8A6B; color: #FFD6A5; padding: 2px 12px; border-radius: 30px; cursor: pointer; font-size: 0.75rem; transition: 0.2s; font-family: inherit; }
+    .admin-view-proof:hover { background: rgba(255,200,150,0.3); }
+    .admin-refresh-btn { background: rgba(255,200,150,0.15); border: 1px solid #FF8A6B; color: #FFD6A5; padding: 6px 20px; border-radius: 40px; cursor: pointer; transition: 0.2s; font-family: inherit; display: inline-flex; align-items: center; gap: 8px; }
+    .admin-refresh-btn:hover { background: rgba(255,200,150,0.3); }
+
+    .proof-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; }
+    .proof-modal.active { display: flex; }
+    .proof-modal-content { background: #1e1429; border-radius: 40px; padding: 30px; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto; border: 1px solid #FFB347; }
+    .proof-modal-content img { max-width: 100%; border-radius: 16px; border: 2px solid #FF8A6B; }
+    .proof-modal-content .close-proof { float: right; background: none; border: none; color: #aaa; font-size: 2rem; cursor: pointer; transition: 0.2s; }
+    .proof-modal-content .close-proof:hover { color: white; transform: rotate(90deg); }
+
+    footer { background: rgba(0,0,0,0.8); padding: 28px; text-align: center; font-size: 0.85rem; margin-top: 40px; border-top: 1px solid rgba(255,140,100,0.2); }
+    .social-links { margin-top: 14px; display: flex; justify-content: center; gap: 24px; }
+    .social-links a { color: #FFD6A5; font-size: 1.5rem; transition: 0.2s; }
+    .social-links a:hover { transform: translateY(-3px); color: #FF8A6B; }
+    @media (max-width: 780px) { .hero-card h1 { font-size: 2rem; } .hero-card { padding: 28px 20px; } .section-title { font-size: 2rem; } .kit-img { width: 120px; height: 120px; } .checkout-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- BACKGROUND -->
+<div class="custom-bg"></div>
+<div class="minecraft-particles" id="particles"></div>
+<div class="grid-overlay"></div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+    <h2><i class="fas fa-user-astronaut"></i> Login</h2>
+    <p style="color: #aaa; margin-bottom: 16px; text-align: center;">Enter your Minecraft details to access the store.</p>
+    <input type="text" id="ignInput" placeholder="Minecraft Username (IGN)" required>
+    <input type="text" id="discordInput" placeholder="Discord Username (e.g. @user)" required>
+    <button onclick="loginUser()"><i class="fas fa-sign-in-alt"></i> Login / Update</button>
+  </div>
+</div>
+
+<!-- PROOF VIEW MODAL -->
+<div class="proof-modal" id="proofModal">
+  <div class="proof-modal-content">
+    <button class="close-proof" onclick="closeProofModal()">&times;</button>
+    <h3 style="color:#FFD6A5; margin-bottom:16px;">Payment Proof</h3>
+    <img id="proofModalImage" src="" alt="Payment proof">
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo-area" id="homeLogoClick">
+    <img class="nav-logo" src="https://i.ibb.co/cXVsHLhf/copy-261-F2-C9-E-C19-E-45-BC-BAF9-EA43-D1-AB542-C.png" alt="Light Realms Logo">
+    <span class="logo-text">Light Realms</span>
+  </div>
+  <div class="hamburger" id="hamburgerIcon"><span></span><span></span><span></span></div>
+  <div class="nav-menu" id="navMenu">
+    <button class="nav-btn" data-nav="home">Home</button>
+    <button class="nav-btn" data-nav="ranks">Ranks</button>
+    <button class="nav-btn" data-nav="keys">Keys</button>
+    <button class="nav-btn" data-nav="tags">Tags</button>
+    <button class="nav-btn" data-nav="coins">Coins</button>
+    <button class="nav-btn" data-nav="cart"><i class="fas fa-shopping-cart"></i> Cart <span id="navCartBadge" style="background:#ff6a4a; padding:0 8px; border-radius:30px; font-size:0.7rem; margin-left:4px;">0</span></button>
+    <a href="https://discord.gg/r68pk4hgu" target="_blank" class="discord-link-nav"><i class="fab fa-discord"></i> Discord</a>
+  </div>
+  <div class="nav-right">
+    <span class>
+    <a href="https://discord.gg/r68pk4hgu" target="_blank" class="discord-link-nav"><i class="fab fa-discord"></i> Discord</a>
+  </div>
+  <div class="nav-right">
+    <span class="cart-icon" onclick="activatePage('cart')" title="Cart="cart-icon" onclick="activatePage('cart')" title="Cart">
+      <i class="fas fa-shopping-cart"></i>
+      <span class="cart-badge" id="headerCartBadge">0</span>
+    </">
+      <i class="fas fa-shopping-cart"></i>
+      <span class="cart-badge" id="headerCartBadge">0</span>
+    </span>
+    <span id="userDisplay"><button class="login-btn" onclick="openLoginModal()"><ispan>
+    <span id="userDisplay"><button class="login-btn" onclick="openLoginModal()"><i class="fas fa-user"></i> Login</button></span>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main>
+
+  <!-- HOME -->
+  <div id="homeView" class="page-view active-page class="fas fa-user"></i> Login</button></span>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main>
+
+  <!-- HOME -->
+  <div id="homeView" class="page-view active-page">
+    <div class="page-section"><div class="container"><div class="">
+    <div class="page-section"><div class="container"><div class="hero-card">
+      <img class="server-logo-large" src="https://i.ibb.co/cXVsHLhf/copy-261-F2-C9-E-C19-E-45hero-card">
+      <img class="server-logo-large" src="https://i.ibb.co/cXVsHLhf/copy-261-F2-C9-E-C19-E-45-BC-BAF9-EA43-D1-AB542-C.png" alt="Logo-BC-BAF9-EA43-D1-AB542-C.png" alt="Logo">
+      <div class="animated-badge" style="display:inline-block; background:linear-gradient(135deg, rgba(255,100,80,0.3), rgba(255,180,80,0.2">
+      <div class="animated-badge" style="display:inline-block; background:linear-gradient(135deg, rgba(255,100,80,0.3), rgba(255,180,80,0.2)); padding:6px 20px; border-radius:)); padding:6px 20px; border-radius:60px; font-size:0.8rem; margin-bottom:16px; border:1px solid rgba(255,140,100,0.5); animation:pulse 2s60px; font-size:0.8rem; margin-bottom:16px; border:1px solid rgba(255,140,100,0.5); animation:pulse 2s infinite;">NEPALI SURVIVAL · P infinite;">NEPALI SURVIVAL · PVP ARENA</div>
+      <h1>Light Realms</h1>
+      <div><p><span class="glow-text">Welcome to Light Realms</span><br>Nepal's #1 SurvivalVP ARENA</div>
+      <h1>Light Realms</h1>
+      <div><p><span class="glow-text">Welcome to Light Realms</span><br>Nepal's #1 Survival & PvP Minecraft Server.</p><p style="margin-top:12 & PvP Minecraft Server.</p><p style="margin-top:12px;">100+ daily players | Intense Raids | Custom Enchantments</p></div>
+      <img class="server-banner" src="https://i.ibb.co/rKB579R8/IMG-1847px;">100+ daily players | Intense Raids | Custom Enchantments</p></div>
+      <img class="server-banner" src="https://i.ibb.co/rKB579R8/IMG-1847.jpg" alt="Banner">
+     .jpg" alt="Banner">
+      <div class="stats-flex"><div class="stat-pill"><i class="fas fa-users"></i> 100+ Active</div><div class="stat-pill"><i class="fas fa-trophy"></i> # <div class="stats-flex"><div class="stat-pill"><i class="fas fa-users"></i> 100+ Active</div><div class="stat-pill"><i class="fas fa-trophy"></i> #1 PvP</div><div class="stat-pill"><i class1 PvP</div><div class="stat-pill"><i class="fas fa-clock"></i> 24/7</div><div class="stat-pill"><i class="fas fa-gem"></i> Custom Ranks</div></div>
+      <div class="ip-container"><span class="ip-text="fas fa-clock"></i> 24/7</div><div class="stat-pill"><i class="fas fa-gem"></i> Custom Ranks</div></div>
+      <div class="ip-container"><span class="ip-text"><i class="fas fa-server"></"><i class="fas fa-server"></i> light.melomc.fun:25569</span><button class="copy-ip-btn" onclick="copyIp()"><i class="fas fa-copy"></i> Copy IP</button></div>
+      <div class="homei> light.melomc.fun:25569</span><button class="copy-ip-btn" onclick="copyIp()"><i class="fas fa-copy"></i> Copy IP</button></div>
+      <div class="home-gallery">
+       -gallery">
+        <img src="https://i.ibb.co/1GSg63dg/2026-06-07-18-39-53.webp" alt="ss1">
+        <img src="https://i.ibb.co/6 <img src="https://i.ibb.co/1GSg63dg/2026-06-07-18-39-53.webp" alt="ss1">
+        <img src="https://i.ibb.co/6R6tdRQr/2026R6tdRQr/2026-06-07-18-40-09.webp" alt="ss2">
+        <img src="https://i.ibb.co/0R2JXr08/2026-06-07-18-51-08.webp-06-07-18-40-09.webp" alt="ss2">
+        <img src="https://i.ibb.co/0R2JXr08/2026-06-07-18-51-08.webp" alt="ss3">
+      </div>
+      <a href="https" alt="ss3">
+      </div>
+      <a href="https://discord.gg/r68pk4hgu" target="_blank" class="discord-button-main"><i class="fab fa-discord fa-2x"></i> Join Discord</a>
+
+      <!-- ADMIN PANEL (only visible when://discord.gg/r68pk4hgu" target="_blank" class="discord-button-main"><i class="fab fa-discord fa-2x"></i> Join Discord</a>
+
+      <!-- ADMIN PANEL (only visible when logged in as _admind logged in as _admindada_1001) -->
+      <div class="admin-panel" id="adminPanel">
+        <h2><i class="fas fa-shield-alt"></i> Admin Dashboard</h2>
+        <div class="admin-stats"ada_1001) -->
+      <div class="admin-panel" id="adminPanel">
+        <h2><i class="fas fa-shield-alt"></i> Admin Dashboard</h2>
+        <div class="admin-stats" id="adminStats">
+          <div class="admin-stat id="adminStats">
+          <div class="admin-stat-card"><div class="number" id="statTotalOrders">0</div><div class="label">Total Orders</div></div>
+          <div class="admin-stat-card"><div class="number" id="statPending">-card"><div class="number" id="statTotalOrders">0</div><div class="label">Total Orders</div></div>
+          <div class="admin-stat-card"><div class="number" id="statPending">0</div><div class="label">Pending</div></div>
+         0</div><div class="label">Pending</div></div>
+          <div class="admin-stat-card"><div class="number" id="statCompleted">0</div><div class="label">Completed</div></div>
+          <div class="admin-stat-card"><div class="number" id="statRevenue"> <div class="admin-stat-card"><div class="number" id="statCompleted">0</div><div class="label">Completed</div></div>
+          <div class="admin-stat-card"><div class="number" id="statRevenue">Rs 0</Rs 0</div><div class="label">Revenue</div></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <span style="color:#div><div class="label">Revenue</div></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <span style="color:#aaa; font-size:0.9aaa; font-size:0.9rem;">Manage orders and payment proofs</span>
+          <button class="admin-refresh-btn" onclick="loadAdminOrders()"><i class="fas fa-sync-alt"></i> Refresh</button>
+        </div>
+        <div class="adminrem;">Manage orders and payment proofs</span>
+          <button class="admin-refresh-btn" onclick="loadAdminOrders()"><i class="fas fa-sync-alt"></i> Refresh</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+           -table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>IGN</th>
+                <th>Discord</th>
+                <th>Items</th>
+                <th <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>IGN</th>
+                <th>Discord</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Proof</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersBody">
+              <tr><td colspan="8" style="text-align:center; color:#>Proof</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersBody">
+              <tr><td colspan="8" style="text-align:center; color:#666; padding:30px;">Loading orders...</td></tr>
+            </666; padding:30px;">Loading orders...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div></div></div>
+  </div>
+
+  <!-- RANKS -->
+  <div id="ranksView" class="page-view">
+   tbody>
+          </table>
+        </div>
+      </div>
+    </div></div></div>
+  </div>
+
+  <!-- RANKS -->
+  <div id="ranksView" class="page-view">
+    <div class="page-section"><div class="container">
+      <h2 class <div class="page-section"><div class="container">
+      <h2 class="section-title"><i class="fas fa-gem"></i> Official Ranks</h2>
+      <div class="ranks-grid">
+        <div class="rank-card"><img class="rank-img"="section-title"><i class="fas fa-gem"></i> Official Ranks</h2>
+      <div class="ranks-grid">
+        <div class="rank-card"><img class="rank-img" src="https://i.ibb.co/CKNMWBzV src="https://i.ibb.co/CKNMWBzV/IMG-1829.jpg"><div class="rank-name">LEGEND</div><div class="rank-price">Rs 699</div><img class="kit-img" src="https://i.ibb/IMG-1829.jpg"><div class="rank-name">LEGEND</div><div class="rank-price">Rs 699</div><img class="kit-img" src="https://i.ibb.co/spDntJhN/Screenshot-2026-06-12-211015.co/spDntJhN/Screenshot-2026-06-12-211015.jpg"><div class="perks-grid"><span class="perk-badge">14 Homes</span><span class="perk-badge">Red Chat</span><span class="perk-badge">Hero Tag</span></.jpg"><div class="perks-grid"><span class="perk-badge">14 Homes</span><span class="perk-badge">Red Chat</span><span class="perk-badge">Hero Tag</span></div><button class="buy-btn" onclick="addToCart('Legend Rankdiv><button class="buy-btn" onclick="addToCart('Legend Rank', 699)">ADD TO CART</button></div>
+        <div class="rank-card"><img class="rank-img" src="https://i.ibb.co/XZHtvCvL/IMG-1830.jpg"><div', 699)">ADD TO CART</button></div>
+        <div class="rank-card"><img class="rank-img" src="https://i.ibb.co/XZHtvCvL/IMG-1830.jpg"><div class="rank-name">DEADLIEST</div><div class="rank-name">DEADLIEST</div><div class="rank-price">Rs 499</div><img class="kit-img" src="https://i.ibb.co/vvMjdbFV/Screenshot-2026-06-12-211129.jpg"><div class=" class="rank-price">Rs 499</div><img class="kit-img" src="https://i.ibb.co/vvMjdbFV/Screenshot-2026-06-12-211129.jpg"><divperks-grid"><span class="perk-badge">8 Homes</span><span class="perk-badge">Blue Chat</span></div><button class="buy-btn" onclick="addToCart('Deadliest Rank', 499)">ADD TO CART</button></div>
+        <div class class="perks-grid"><span class="perk-badge">8 Homes</span><span class="perk-badge">Blue Chat</span></div><button class="buy-btn" onclick="addToCart('Deadliest Rank', 499)">ADD TO CART</button></div>
+        <div class="rank-card"><img class="rank="rank-card"><img class="rank-img" src="https://i.ibb.co/Swjgs4XJ/IMG-1831.jpg"><div class="rank-name">ELITE</div><div class="rank-price">Rs 199</div><img class="kit-img" src-img" src="https://i.ibb.co/Swjgs4XJ/IMG-1831.jpg"><div class="rank-name">ELITE</div><div class="rank-price">Rs 199</div><img class="kit-img" src="https://i.ibb.co/g="https://i.ibb.co/gF995X8f/Screenshot-2026-06-12-211147.jpg"><div class="perks-grid"><span class="perk-badge">+1 Home</span><span class="perk-badge">Yellow Chat</F995X8f/Screenshot-2026-06-12-211147.jpg"><div class="perks-grid"><span class="perk-badge">+1 Home</span><span class="perk-badge">Yellow Chat</span></div><button class="buy-btn" onclick="span></div><button class="buy-btn" onclick="addToCart('Elite Rank', 199)">ADD TO CART</button></div>
+        <div class="rank-card"><img class="rank-img" src="https://i.ibb.co/addToCart('Elite Rank', 199)">ADD TO CART</button></div>
+        <div class="rank-card"><img class="rank-img" src="https://i.ibb.co/DDVMmfwW/IMG-2001.png"><divDDVMmfwW/IMG-2001.png"><div class="rank-name">FLASH</div><div class="rank-price">Rs 99</div><img class="kit-img" src="https://i.ibb.co/SwcpzC1T/Screenshot-2026 class="rank-name">FLASH</div><div class="rank-price">Rs 99</div><img class="kit-img" src="https://i.ibb.co/SwcpzC1T/Screenshot-2026-06-12-211204.jpg"><div class="-06-12-211204.jpg"><div class="perks-grid"><span class="perkperks-grid"><span class="perk-badge">+1 Home</span><span class="perk-badge">White Chat</span></div><button class="buy-btn" onclick="addToCart('Flash Rank', 99)">ADD TO C-badge">+1 Home</span><span class="perk-badge">White Chat</span></div><button class="buy-btn" onclick="addToCart('Flash Rank', 99)">ADD TO CART</button></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- KEYS -->
+  <div id="keysView" class="page-view"><div class="page-section"><div class="containerART</button></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- KEYS -->
+  <div id="keysView" class="page-view"><div class="page-section"><div class="container"><h2 class="section-title"><i class="fas fa-key"></i"><h2 class="section-title"><i class="fas fa-key"></i> Crate Keys</h2><div class="keys-grid">
+    <div class="key-card"><img class="key-icon" src="https://i.ibb.co/8gcvKBvp/IMG-1874.png"><div class> Crate Keys</h2><div class="keys-grid">
+    <div class="key-card"><img class="key-icon" src="https://i.ibb.co/8gcvKBvp/IMG-1874.png"><div class="rank-name">LIGHT CRATE</div><div="rank-name">LIGHT CRATE</div><div class="rank-price">Rs 69</div><button class="buy-btn" onclick="addToCart('Light Crate Key', 69)">ADD TO CART</button></div>
+    <div class="key-card"><img class class="rank-price">Rs 69</div><button class="buy-btn" onclick="addToCart('Light Crate Key', 69)">ADD TO CART</button></div>
+    <div class="key-card"><img class="key-icon" src="https://i.ibb.co/PZ8y="key-icon" src="https://i.ibb.co/PZ8y5Q4c/IMG-1875.jpg"><div class="rank-name">MATRIX CRATE</div><div class="rank-price">Rs 55</div><button class="buy-btn" onclick="addToCart('Matrix Crate5Q4c/IMG-1875.jpg"><div class="rank-name">MATRIX CRATE</div><div class="rank-price">Rs 55</div><button class="buy-btn" onclick="addToCart('Matrix Crate Key', 55)">ADD TO CART</button Key', 55)">ADD TO CART</button></div>
+    <div class="key-card"><img class="key-icon" src="https://i.ibb.co/9HZ0RVHR/copy-078875-DA-0378-45-F8-95-FD-></div>
+    <div class="key-card"><img class="key-icon" src="https://i.ibb.co/9HZ0RVHR/copy-078875-DA-0378-45-F8-95-FD-ABF301474-FA0.png"><div class="rank-nameABF301474-FA0.png"><div class="rank-name">COMMON CRATE</div><div class="rank-price">Rs 19</div><button class="buy-btn" onclick="addToCart('Common Crate Key', 19)">ADD TO CART</button></div>
+  </div">COMMON CRATE</div><div class="rank-price">Rs 19</div><button class="buy-btn" onclick="addToCart('Common Crate Key', 19)">ADD TO CART</button></div>
+  </div></div></div></div>
+
+  <!-- TAGS -->
+  <div id="></div></div></div>
+
+  <!-- TAGS -->
+  <div id="tagsView" class="page-view"><div class="page-section"><div class="container"><h2 class="section-title"><i class="fas fa-tags"></i> Chat Tags</h2><p style="text-align:tagsView" class="page-view"><div class="page-section"><div class="container"><h2 class="section-title"><i class="fas fa-tags"></i> Chat Tags</h2><p style="text-align:center; margin-bottom:24px;">Each tag:center; margin-bottom:24px;">Each tag: <strong style="color:#ffaa66;">100 Orbs (Rs100)</strong></p><div class="tags-grid">
+    <div class="tag-card"><img class="tag-icon" src="https://i.ibb <strong style="color:#ffaa66;">100 Orbs (Rs100)</strong></p><div class="tags-grid">
+    <div class="tag-card"><img class="tag-icon" src="https://i.ibb.co/Kph87tHt/IMG-2015.jpg.co/Kph87tHt/IMG-2015.jpg"><div class="tag-name">HERO</div><button class="buy-btn" onclick="addToCart('HERO Tag', 100)">Buy</button></div>
+    <div class="tag-card"><img class=""><div class="tag-name">HERO</div><button class="buy-btn" onclick="addToCart('HERO Tag', 100)">Buy</button></div>
+    <div class="tag-card"><img class="tag-icon" src="https://i.ibb.co/tag-icon" src="https://i.ibb.co/9mLgqVLb/IMG-1963.jpg"><div class="tag-name">BALEN</div><button class="buy-btn" onclick="addToCart('BALEN Tag', 100)">Buy</9mLgqVLb/IMG-1963.jpg"><div class="tag-name">BALEN</div><button class="buy-btn" onclick="addToCart('BALEN Tag', 100)">Buy</button></divbutton></div>
+    <div class="tag-card"><img class="tag-icon" src="https://i.ibb.co/wFK91L0v/IMG-2016.jpg"><div class="tag-name">RICH</div><button class="buy-btn" onclick="addToCart('R>
+    <div class="tag-card"><img class="tag-icon" src="https://i.ibb.co/wFK91L0v/IMG-2016.jpg"><div class="tag-name">RICH</div><button class="buy-btn" onclick="addToCart('RICH Tag', 100)">BuyICH Tag', 100)">Buy</button></div>
+    <div class="tag-card"><img class="tag-icon" src="https://i.ibb.co/cXhWDtyk/IMG-2017.jpg"><div class="tag-name">GOD</div</button></div>
+    <div class="tag-card"><img class="tag-icon" src="https://i.ibb.co/cXhWDtyk/IMG-2017.jpg"><div class="tag-name">GOD</div><button class="buy-btn" onclick="addToCart('GOD Tag', 100)">Buy</button></div>
+    <div class="tag-card"><img class="tag-icon" src="https://i.ibb.co/JDgG5XL/copy-F93-D1><button class="buy-btn" onclick="addToCart('GOD Tag', 100)">Buy</button></div>
+    <div class="tag-card"><img class="tag-icon" src="https://i.ibb.co/JDgG5XL/copy-F93-D1-E0-A-949-A-40-A9-8-F98--E0-A-949-A-40-A9-8-F98-354-B8046330-F.png"><div class="tag-name">LORD</div><button class="buy-btn" onclick="addToCart('LORD Tag', 354-B8046330-F.png"><div class="tag-name">LORD</div><button class="buy-btn" onclick="addToCart('L100)">Buy</button></div>
+    <div class="tag-card"><img class="tag-icon" src="https://i.ibb.co/3y5Ln2tc/IMG-2019.jpg"><div class="tag-name">KILLER</div><button class="buy-btn" onclickORD Tag', 100)">Buy</button></div>
+    <div class="tag-card"><img class="tag-icon" src="https://i.ibb.co/3y5Ln2tc/IMG-2019.jpg"><div class="tag-name">KILLER</div><button class="buy-btn" onclick="addToCart('KILLER="addToCart('KILLER Tag', 100)">Buy</button></div>
+    <div class="tag-card"><img class="tag-icon" src="https://i.ibb.co/bR55qpGh/IMG-2044.png"><div class="tag-name">TOXIC</div Tag', 100)">Buy</button></div>
+    <div class="tag-card"><img class="tag-icon" src="https://i.ibb.co/bR55qpGh/IMG-2044.png"><div class="tag-name">TOXIC</div><button class="buy-btn" onclick="addToCart('><button class="buy-btn" onclick="addToCart('TOXIC Tag', 100)">Buy</buttonTOXIC Tag', 100)">Buy</button></div>
+   ></div>
+    <div class="tag-card"><img class="tag-icon" src="https://i.ibb.co/wN8JHS96/IMG-2020.png"><div class="tag-name">MAD</div><button class="buy-btn" onclick="addToCart('MAD Tag', 100)">Buy</button></div>
+  </div></div></div></div <div class="tag-card"><img class="tag-icon" src="https://i.ibb.co/wN8JHS96/IMG-2020.png"><div class="tag-name">MAD</div><button class="buy-btn" onclick="addToCart('MAD Tag', 100)">Buy</button></div>
+  </div></div></div></div>
+
+  <!-- COINS -->
+  <div id="coinsView" class=">
+
+  <!-- COINS -->
+  <div id="coinsView" class="page-view"><div class="page-section"><div class="container"><h2 class="section-title"><i class="fas fa-coins"></i> Light Coins & Orbs</h2><div class="orb-info"><h3>Orb System</h3page-view"><div class="page-section"><div class="container"><h2 class="section-title"><i class="fas fa-coins"></i> Light Coins & Orbs</h2><div class="orb-info"><h3>Orb System</h3><p>1 Orb = Rs 1 — Use><p>1 Orb = Rs 1 — Use Orbs for keys, tags, colours & more!</p></div><div class="coins-grid">
+    <div class="coin-card"><img class="coin-img" src="https://i.ibb.co/0RmD7ZKq/IMG-1845.jpg Orbs for keys, tags, colours & more!</p></div><div class="coins-grid">
+    <div class="coin-card"><img class="coin-img" src="https://i.ibb.co/0RmD7ZKq/IMG-1845.jpg"><div class="coin-amount">700 Coins</div><div class"><div class="coin-amount">700 Coins</div><div class="coin-price">Rs70</div><button class="buy-btn" onclick="addToCart('700 Coins', 70)">Buy</button></div>
+    <div class="coin-card"><img class="coin-img" src="https="coin-price">Rs70</div><button class="buy-btn" onclick="addToCart('700 Coins', 70)">Buy</button></div>
+    <div class="coin-card"><img class="coin-img" src="https://i.ibb.co/vx://i.ibb.co/vxGW2824/copy-F6-C11-C4-A-14-A1-47-EE-8-CF0-94-FF303746-BC.png"><div class="coin-amount">1400 Coins</div><div class="coin-price">GW2824/copy-F6-C11-C4-A-14-A1-47-EE-8-CF0-94-FF303746-BC.png"><div class="coin-amount">1400 Coins</div><div class="coin-price">Rs145</div><button class="buy-btn" onclick="addRs145</div><button class="buy-btn" onclick="addToCart('1400 Coins', 145)">Buy</button></div>
+    <div class="coin-card"><img class="coin-img" src="https://i.ibb.coToCart('1400 Coins', 145)">Buy</button></div>
+    <div class="coin-card"><img class="coin-img" src="https://i.ibb.co/7t6nVMY/7t6nVMYd/IMG-1841.jpg"><div class="coin-amount">3000 Coins</div><div class="coin-price">Rs220</div><button class="buy-btn" onclick="addToCart('3000 Coins', 220)">Buy</d/IMG-1841.jpg"><div class="coin-amount">3000 Coins</div><div class="coin-price">Rs220</div><button class="buy-btn" onclick="addToCart('3000 Coins', 220)">Buy</button></div>
+    <div class="coin-card"><img class="coin-img" src="button></div>
+    <div class="coin-card"><img class="coin-img" src="https://i.ibb.co/20sTTXCy/IMG-1842.jpg"><div class="coin-amount">5000 Coins</div><div class="coin-price">Rs280</div><button class="buy-btn" onclickhttps://i.ibb.co/20sTTXCy/IMG-1842.jpg"><div class="coin-amount">5000 Coins</div><div class="coin-price">Rs280</div><button class="buy-btn" onclick="addToCart('5000 Coins', 280="addToCart('5000 Coins', 280)">Buy</button></div>
+    <div class="coin-card"><img class="coin-img" src="https://i.ibb.co/jkw)">Buy</button></div>
+    <div class="coin-card"><img class="coin-img" src="https://i.ibb.co/jkw9cBq7/IMG-1843.jpg"><div class="coin-amount">10000 Coins</div><div class="coin-price">Rs450</div><button class="buy-btn" onclick="addToCart('10000 Coins', 450)">Buy</button></div>
+  </div></div></div></div>
+
+  <!--9cBq7/IMG-1843.jpg"><div class="coin-amount">10000 Coins</div><div class="coin-price">Rs450</div><button class="buy-btn" onclick="addToCart('10000 Coins', 450)">Buy</button></div>
+  </div></div></div></div>
+
+  <!-- CART -->
+  <div id="cartView" class="page-view CART -->
+  <div id="cartView" class="page-view">
+    <div class="page-section"><div class="container">
+      <h2 class="section-title"><i class="fas fa-shopping-cart"></i> Your Cart</h2>
+      <div class="cart-container" id="cartContainer">
+    <div class="page-section"><div class="container">
+      <h2 class="section-title"><i class="fas fa-shopping-cart"></i> Your Cart</h2>
+      <div class="cart-container" id="cartContainer">
+      </div>
+    </div></div>
+ ">
+      </div>
+    </div></div>
+  </div>
+
+  <!-- CHECKOUT -->
+  <div id="checkoutView" class="page-view">
+    <div class="page-section"><div class="container">
+      <h2 class="section-title"><i class="fas </div>
+
+  <!-- CHECKOUT -->
+  <div id="checkoutView" class="page-view">
+    <div class="page-section"><div class="container">
+      <h2 class="section-title"><i class="fas fa-credit-card fa-credit-card"></i> Checkout</h2>
+      <div class="checkout-grid" id="checkoutGrid">
+        <div class="checkout-summary" id="checkoutSummary">
+          <h3><i class="fas fa-receipt"></i>"></i> Checkout</h2>
+      <div class="checkout-grid" id="checkoutGrid">
+        <div class="checkout-summary" id="checkoutSummary">
+          <h3><i class="fas fa-receipt"></i> Order Summary</h3>
+          <div id="check Order Summary</h3>
+          <div id="checkoutItemsList"></div>
+          <div class="checkout-total">Total: <span id="checkoutTotalPrice">Rs 0</span></div>
+          <div class="checkout-form-details">
+            <h4 styleoutItemsList"></div>
+          <div class="checkout-total">Total: <span id="checkoutTotalPrice">Rs 0</span></div>
+          <div class="checkout-form-details">
+            <h4 style="color: #FFD6A5="color: #FFD6A5; margin: 20px 0 12px;">Account Details</h4>
+            <input type="text" id="checkoutIgnInput" placeholder="Minecraft Username (IGN)">
+            <input type="text" id="checkoutDiscordInput"; margin: 20px 0 12px;">Account Details</h4>
+            <input type="text" id="checkoutIgnInput" placeholder="Minecraft Username (IGN)">
+            <input type="text" id="checkoutDiscordInput" placeholder="Discord Username">
+            <h4 style placeholder="Discord Username">
+            <h4 style="color: #FFD6A5; margin: 16px 0 10px;">Payment Proof</h4>
+            <div class="upload-proof-area">
+              <p style="color:#aaa="color: #FFD6A5; margin: 16px 0 10px;">Payment Proof</h4>
+            <div class="upload-proof-area">
+              <p style="color:#aaa; margin-bottom:6px;">Upload; margin-bottom:6px;">Upload a screenshot of your payment</p>
+              <input type="file" id="paymentProofInput" accept="image/*" onchange="previewPaymentProof(this)">
+              <div id="paymentProofPreview">
+                <img id="previewImage" src="#" alt="Payment proof preview">
+              </div a screenshot of your payment</p>
+              <input type="file" id="paymentProofInput" accept="image/*" onchange="previewPaymentProof(this)">
+              <div id="paymentProofPreview">
+                <img id="previewImage" src="#" alt="Payment proof preview">
+              </div>
+            </div>
+          </div>
+            </div>
+          </div>
+          <button class="checkout-btn" onclick="finalizeCheckout()" style="width:100%; margin-top:20px;"><i class="fas fa-check-circle"></i> Confirm & Place Order</button>
+        </div>
+       >
+          <button class="checkout-btn" onclick="finalizeCheckout()" style="width:100%; margin-top:20px;"><i class="fas fa-check-circle"></i> Confirm & Place Order</button>
+        </div>
+        <div class="payment-instructions">
+          <h3 <div class="payment-instructions">
+          <h3><i class="fas fa-info-circle"></i> Payment Instructions</h3>
+          <div class="qr-placeholder">
+            <i class="fas fa-qrcode"></i>
+            <p><strong>Scan QR Code to Pay</strong><i class="fas fa-info-circle"></i> Payment Instructions</h3>
+          <div class="qr-placeholder">
+            <i class="fas fa-qrcode"></i>
+            <p><strong>Scan QR Code to Pay</strong></p>
+            <p style="font-size:0.8rem;></p>
+            <p style="font-size:0.8rem; color:#888;">(Insert your payment QR code here)</p>
+          </div>
+          <ol>
+            <li><strong>Pay</strong> using the QR code provided on the side.</li>
+            <li>While color:#888;">(Insert your payment QR code here)</p>
+          </div>
+          <ol>
+            <li><strong>Pay</strong> using the QR code provided on the side.</li>
+            <li>While making the payment, in the <strong making the payment, in the <strong>"Remarks"</strong> field, mention:
+              <ul style="margin-top:4px; list-style:circle; padding-left:20px; color:#ccc;">
+                <li>What you are buying</li>
+                <li>>"Remarks"</strong> field, mention:
+              <ul style="margin-top:4px; list-style:circle; padding-left:20px; color:#ccc;">
+                <li>What you are buying</li>
+                <li>Your in-game name (IGN)</li>
+                <liYour in-game name (IGN)</li>
+                <li>Your Discord username</li>
+              </ul>
+            </li>
+            <li>Take a <strong>clear screenshot</strong> of the successful payment.</li>
+            <li>Your Discord username</li>
+              </ul>
+            </li>
+            <li>Take a <strong>clear screenshot</strong> of the successful payment.</li>
+            <li><strong>Create a ticket</strong> in our <a href="https://><strong>Create a ticket</strong> in our <a href="https://discord.gg/r68pk4hgu" target="_blank" style="color:#FFB347;">Discord server</a>.</li>
+            <li><strong>Send the screenshot</strong> in the ticketdiscord.gg/r68pk4hgu" target="_blank" style="color:#FFB347;">Discord server</a>.</li>
+            <li><strong>Send the screenshot</strong> in the ticket to redeem your items.</li>
+          </ol>
+          <p style=" to redeem your items.</li>
+          </ol>
+          <p style="margin-top:16px; color:#FFD6A5; background:rgba(255,200,150,0.1); padding:12px; border-radius:20px; text-align:center;">
+            <imargin-top:16px; color:#FFD6A5; background:rgba(255,200,150,0.1); padding:12px; border-radius:20px; text-align:center;">
+            <i class="fas fa-shield-alt"></i> Your order class="fas fa-shield-alt"></i> Your order will be processed manually after verification.
+          </p>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <p><i class="fas fa-server"></i> will be processed manually after verification.
+          </p>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <p><i class="fas fa-server"></i> Light Realms · Nepal's #1 Survival PvP</p>
+  Light Realms · Nepal's #1 Survival PvP</p>
+  <p>2026 Light Realms — Made by Elimin</p>
+  <div class="social-links">
+    <a href="https://discord.gg/r68pk4hgu" target="_ <p>2026 Light Realms — Made by Elimin</p>
+  <div class="social-links">
+    <a href="https://discord.gg/r68pk4hgu" target="_blank"><i class="fab fa-discord"></i></a>
+   blank"><i class="fab fa-discord"></i></a>
+    <a href="https://www.instagram.com/_lightreslms_1" target="_blank"><i class="fab fa-instagram"></i></a>
+    <a href="https://www.youtube.com/@LightRealmsnp" target="_blank <a href="https://www.instagram.com/_lightreslms_1" target="_blank"><i class="fab fa-instagram"></i></a>
+    <a href="https://www.youtube.com/@LightRealmsnp" target="_blank"><i class="fab fa-youtube"></i></a"><i class="fab fa-youtube"></i></a>
+  </div>
+</footer>
+
+<script>
+  // ========== GLOBAL STATE ==========
+  let cart = [];
+  let currentUser = { ign: '', discord: '' };
+ >
+  </div>
+</footer>
+
+<script>
+  // ========== GLOBAL STATE ==========
+  let cart = [];
+  let currentUser = { ign: '', discord: '' };
+  let isAdmin = false;
+
+  // ========== UTILITY ==========
+  function copyIp() {
+    const ip = 'light.melom let isAdmin = false;
+
+  // ========== UTILITY ==========
+  function copyIp() {
+    const ip = 'light.melomc.fun:25569';
+    navigator.clipboard.writeText(ip).then(() => alert('IP copied!')).catch(() => alert('Copy manually: ' + ip));
+  }
+
+  // =c.fun:25569';
+    navigator.clipboard.writeText(ip).then(() => alert('IP copied!')).catch(() => alert('Copy manually: ' + ip));
+  }
+
+  // ========== LOGIN ==========
+  function openLoginModal========= LOGIN ==========
+  function openLoginModal() {
+    document.getElementById('loginModal').classList.add('active');
+    document.getElementById('ignInput').value = currentUser.ign || '';
+    document.getElementById('discordInput').value = currentUser.discord || '';
+  }
+  function close() {
+    document.getElementById('loginModal').classList.add('active');
+    document.getElementById('ignInput').value = currentUser.ign || '';
+    document.getElementById('discordInput').value = currentUser.discord || '';
+  }
+  function closeLoginModal() {
+    document.getElementById('LoginModal() {
+    document.getElementById('loginModal').classList.remove('active');
+  }
+  function loginUser() {
+    const ign = document.getElementById('ignInput').value.trim();
+    const discord = document.getElementById('discordInput').value.trim();
+    if (!ign || !discord) { alert('loginModal').classList.remove('active');
+  }
+  function loginUser() {
+    const ign = document.getElementById('ignInput').value.trim();
+    const discord = document.getElementById('discordInput').value.trim();
+    if (!ign || !discord) { alert('Please fill in both fields.'); return; }
+    currentPlease fill in both fields.'); return; }
+    currentUser.ign = ign;
+    currentUser.discord = discord;
+
+    // Check if admin
+    isAdmin = (ign === '_admindada_1001');
+
+    closeLoginModal();
+    updateUserDisplayUser.ign = ign;
+    currentUser.discord = discord;
+
+    // Check if admin
+    isAdmin = (ign === '_admindada_1001');
+
+    closeLoginModal();
+    updateUserDisplay();
+    alert('Logged in as ' + ign +();
+    alert('Logged in as ' + ign + (isAdmin ? ' (Admin)' : ''));
+    if (isAdmin) {
+      document.getElementById('adminPanel').classList.add('visible');
+      loadAdminOrders();
+    } else {
+      document.getElementById('adminPanel').classList.remove('visible');
+    (isAdmin ? ' (Admin)' : ''));
+    if (isAdmin) {
+      document.getElementById('adminPanel').classList.add('visible');
+      loadAdminOrders();
+    } else {
+      document.getElementById('adminPanel').classList.remove('visible');
+    }
+  }
+  function updateUserDisplay() {
+    const }
+  }
+  function updateUserDisplay() {
+    const el = document.getElementById('userDisplay');
+    if (currentUser.ign) {
+      const adminBadge = isAdmin ? ' <span style="color:#FFB347; font-size:0.7rem;">(Admin)</ el = document.getElementById('userDisplay');
+    if (currentUser.ign) {
+      const adminBadge = isAdmin ? ' <span style="color:#FFB347; font-size:0.7rem;">(Admin)</span>' : '';
+      el.innerHTML = `<span class="span>' : '';
+      el.innerHTML = `<span class="user-badge"><i class="fas fa-user-check"></i> ${currentUser.ign}${adminBadge}</span>`;
+    } else {
+      el.innerHTML = `<button class="login-btn" onclick="openLoginModal()"><i classuser-badge"><i class="fas fa-user-check"></i> ${currentUser.ign}${adminBadge}</span>`;
+    } else {
+      el.innerHTML = `<button class="login-btn" onclick="openLoginModal()"><i class="fas fa-user"></i> Login</button>`;
+    }
+  }
+
+  // ========== CART =="fas fa-user"></i> Login</button>`;
+    }
+  }
+
+  // ========== CART ==========
+  function addToCart(name, price) {
+    if (!currentUser.ign) {
+      if (confirm('You are not logged in. Would you like to login now?')) {
+        openLoginModal();
+      }
+      return;
+    }
+    cart.push=========
+  function addToCart(name, price) {
+    if (!currentUser.ign) {
+      if (confirm('You are not logged in. Would you like to login now?')) {
+        openLoginModal();
+      }
+      return;
+    }
+    cart.push({ name, price });
+    updateCart({ name, price });
+    updateCartUI();
+    alert('Added "' + name + '" to cart!');
+  }
+
+  function removeFromCart(index) {
+    cart.splice(index, 1);
+    updateCartUI();
+  }
+
+  function getCartTotal() {
+    return cart.reduce((sum, item) => sum +UI();
+    alert('Added "' + name + '" to cart!');
+  }
+
+  function removeFromCart(index) {
+    cart.splice(index, 1);
+    updateCartUI();
+  }
+
+  function getCartTotal() {
+    return cart.reduce((sum, item) => sum + item.price, 0);
+  item.price, 0);
+  }
+
+  function updateCartUI() {
+    const count = cart.length;
+    document.getElementById('navCartBadge').textContent = count;
+    document.getElementById('headerCartBadge').textContent = count;
+
+    const container = document.getElementById('cartContainer }
+
+  function updateCartUI() {
+    const count = cart.length;
+    document.getElementById('navCartBadge').textContent = count;
+    document.getElementById('headerCartBadge').textContent = count;
+
+    const container = document.getElementById('cartContainer');
+    if (!container) return;
+
+    if (cart.length');
+    if (!container) return;
+
+    if (cart.length === 0) {
+      container.innerHTML = `
+        <div class="empty-cart">
+          <i class="fas fa-shopping-basket"></i>
+          <h3>Your cart is empty</h3>
+          <p style="color === 0) {
+      container.innerHTML = `
+        <div class="empty-cart">
+          <i class="fas fa-shopping-basket"></i>
+          <h3>Your cart is empty</h3>
+          <p style="color:#aaa;">Browse the store and add:#aaa;">Browse the store and add some items!</p>
+        </div>
+      `;
+      return;
+    }
+
+    let html = '';
+    cart.forEach((item, idx) => {
+      html += `
+        <div class="cart-item">
+          <div class="cart-item-info some items!</p>
+        </div>
+      `;
+      return;
+    }
+
+    let html = '';
+    cart.forEach((item, idx) => {
+      html += `
+        <div class="cart-item">
+          <div class="cart-item-info">
+            <span">
+            <span class="cart-item-name">${item.name}</span>
+            <span class="cart-item-price">Rs ${item.price}</span>
+          </div>
+          <button class="remove-btn" onclick="removeFromCart(${idx})"><i class="fas fa-trash"></i> Remove</ class="cart-item-name">${item.name}</span>
+            <span class="cart-item-price">Rs ${item.price}</span>
+          </div>
+          <button class="remove-btn" onclick="removeFromCart(${idx})"><i class="fas fa-trash"></i> Remove</button>
+        </div>
+      `;
+    });
+   button>
+        </div>
+      `;
+    });
+    const total = getCartTotal();
+    html += `
+      <div class="cart-total">Total: <span>Rs ${total}</span></div>
+      <div style="text-align:right;">
+        <button class="checkout-btn" onclick="proceed const total = getCartTotal();
+    html += `
+      <div class="cart-total">Total: <span>Rs ${total}</span></div>
+      <div style="text-align:right;">
+        <button class="checkout-btn" onclick="proceedToCheckout()ToCheckout()"><i class="fas fa-credit-card"></i> Proceed to Checkout</button>
+      </div>
+    `;
+    container.innerHTML = html;
+  }
+
+  // ========== NAVIGATION ==========
+  function activatePage(pageId) {
+    const views = ['home', 'ranks"><i class="fas fa-credit-card"></i> Proceed to Checkout</button>
+      </div>
+    `;
+    container.innerHTML = html;
+  }
+
+  // ========== NAVIGATION ==========
+  function activatePage(pageId) {
+    const views = ['home', 'ranks', 'keys', 'tags',', 'keys', 'tags', 'coins', 'cart', 'checkout'];
+    views.forEach(id => {
+      const el = document.getElementById(id + 'View');
+      if (el) el.classList.remove('active-page');
+    });
+    const target = document.getElementById(pageId + 'View');
+    if (target) 'coins', 'cart', 'checkout'];
+    views.forEach(id => {
+      const el = document.getElementById(id + 'View');
+      if (el) el.classList.remove('active-page');
+    });
+    const target = document.getElementById(pageId + 'View');
+    if (target) target.classList.add('active-page');
+
+    document.querySelectorAll('. target.classList.add('active-page');
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.classList.remove('active-tab');
+      if (btn.getAttribute('data-nav') === pageId) btn.classList.add('active-tab');
+    });
+
+    document.getElementById('navMenu').classList.remove('opennav-btn').forEach(btn => {
+      btn.classList.remove('active-tab');
+      if (btn.getAttribute('data-nav') === pageId) btn.classList.add('active-tab');
+    });
+
+    document.getElementById('navMenu').classList.remove('open');
+    window.scrollTo({ top: ');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    gsap.fromTo(`#${pageId}View .rank-card, #${pageId}View .key-card, #${pageId}View .tag-card, #0, behavior: 'smooth' });
+
+    gsap.fromTo(`#${pageId}View .rank-card, #${pageId}View .key-card, #${pageId}View .tag-card, #${pageId}View .coin-card, #${page${pageId}View .coin-card, #${pageId}View .cart-item, #${pageId}View .checkout-summary, #${pageId}View .payment-instructions`,
+      { opacity: 0, y: 30 },
+      { opacity: 1, y: 0, stagger: 0.06Id}View .cart-item, #${pageId}View .checkout-summary, #${pageId}View .payment-instructions`,
+      { opacity: 0, y: 30 },
+      { opacity: 1, y: 0, stagger: 0.06, duration: 0.5, ease: "back, duration: 0.5, ease: "back.out(0.4)" }
+    );
+
+    if (pageId === 'cart') updateCartUI();
+    if (pageId === 'checkout') renderCheckout();
+  }
+
+  // ========== CHECK.out(0.4)" }
+    );
+
+    if (pageId === 'cart') updateCartUI();
+    if (pageId === 'checkout') renderCheckout();
+  }
+
+  // ========== CHECKOUT ==========
+  function proceedToCheckout()OUT ==========
+  function proceedToCheckout() {
+    if (!currentUser.ign) {
+      alert('Please login to proceed with checkout.');
+      openLoginModal();
+      return;
+    }
+    if (cart.length ===  {
+    if (!currentUser.ign) {
+      alert('Please login to proceed with checkout.');
+      openLoginModal();
+      return;
+    }
+    if (cart.length === 0) {
+0) {
+      alert('Your cart is empty! Add some items first.');
+      return;
+    }
+    activatePage('checkout');
+  }
+
+  function renderCheckout() {
+    const listEl = document.getElementById('checkoutItemsList');
+    if (!listEl) return;
+    if (cart.length === 0) {
+      listEl.innerHTML = '<p style      alert('Your cart is empty! Add some items first.');
+      return;
+    }
+    activatePage('checkout');
+  }
+
+  function renderCheckout() {
+    const listEl = document.getElementById('checkoutItemsList');
+    if (!listEl) return;
+    if (cart.length === 0) {
+      listEl.innerHTML = '<p style="color:#aaa;">No items in cart.</p>';
+      document.getElementById('="color:#aaa;">No items in cart.</p>';
+      document.getElementById('checkoutTotalPrice').textContent =checkoutTotalPrice').textContent = 'Rs 0';
+      return;
+    }
+    let html = '';
+    cart.forEach(item => {
+      html += `<div class="checkout-item"><span>${item.name}</span><span>Rs ${item.price}</span></div>`;
+    });
+    list 'Rs 0';
+      return;
+    }
+    let html = '';
+    cart.forEach(item => {
+      html += `<div class="checkout-item"><span>${item.name}</span><span>Rs ${item.price}</span></div>`;
+    });
+    listEl.innerHTML = html;
+    document.getElementById('checkoutTotalPrice').textContent = 'Rs ' + getCartTotal();
+    document.getElementById('checkoutIgnInput').value = currentUser.ign || '';
+    document.getElementById('checkoutDiscEl.innerHTML = html;
+    document.getElementById('checkoutTotalPrice').textContent = 'Rs ' + getCartTotal();
+    document.getElementById('checkoutIgnInput').value = currentUser.ign || '';
+    document.getElementById('checkoutDiscordInput').value = currentUser.discord || '';
+    document.getElementByIdordInput').value = currentUser.discord || '';
+    document.getElementById('paymentProofPreview').style.display = 'none';
+  }
+
+  // ========== PAYMENT PROOF PREVIEW ==========
+  function previewPaymentProof(input) {
+    const preview = document.getElementById('paymentProofPreview');
+    const img = document.getElementById('previewImage');
+    if('paymentProofPreview').style.display = 'none';
+  }
+
+  // ========== PAYMENT PROOF PREVIEW ==========
+  function previewPaymentProof(input) {
+    const preview = document.getElementById('paymentProofPreview');
+    const img = document.getElementById('previewImage');
+    if (input.files && input.files[0]) {
+      (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        img.src = e.target.result;
+        preview.style.display = 'block';
+      };
+      reader.readAsDataURL(input.files[0]);
+    } else {
+      preview const reader = new FileReader();
+      reader.onload = function(e) {
+        img.src = e.target.result;
+        preview.style.display = 'block';
+      };
+      reader.readAsDataURL(input.files[0]);
+    } else {
+      preview.style.display = 'none';
+      img.src = '#.style.display = 'none';
+      img.src = '#';
+    }
+  }
+
+  // ========== FINALIZE CHECKOUT (Netlify Function) ==========
+  function finalizeCheckout() {
+    const ign = document.getElementById('checkoutIgnInput').value.trim();
+   ';
+    }
+  }
+
+  // ========== FINALIZE CHECKOUT (Netlify Function) ==========
+  function finalizeCheckout() {
+    const ign = document.getElementById('checkoutIgnInput').value.trim();
+    const discord = document.getElementById('checkout const discord = document.getElementById('checkoutDiscordInput').value.trim();
+    const fileInput = document.getElementById('paymentProofInput');
+    const file = fileInput.files[0];
+
+    if (!ign || !discord) {
+      alert('PleaseDiscordInput').value.trim();
+    const fileInput = document.getElementById('paymentProofInput');
+    const file = fileInput.files[0];
+
+    if (!ign || !discord) {
+      alert('Please enter your enter your Minecraft and Discord usernames.');
+      return;
+    }
+    if (!file) {
+      alert('Please upload a screenshot of your payment proof.');
+      return;
+    }
+    if (cart.length === 0) { alert('Cart is empty.'); return; }
+
+    const total = getCartTotal();
+    const items Minecraft and Discord usernames.');
+      return;
+    }
+    if (!file) {
+      alert('Please upload a screenshot of your payment proof.');
+      return;
+    }
+    if (cart.length === 0) { alert('Cart is empty.'); return; }
+
+    const total = getCartTotal();
+    const items = cart.map(item => ({ name: item.name, price: item.price }));
+
+    // Build FormData = cart.map(item => ({ name: item.name, price: item.price }));
+
+    // Build FormData
+    const formData = new FormData();
+    formData.append('ign', ign);
+    formData.append('discord', discord);
+    formData.append('items', JSON.stringify(items));
+    formData.append('total', total);
+    formData.append('payment_proof
+    const formData = new FormData();
+    formData.append('ign', ign);
+    formData.append('discord', discord);
+    formData.append('items', JSON.stringify(items));
+    formData.append('total', total);
+    formData.append('payment_proof', file);
+
+    if (!confirm('Confirm your order?\n\nItems', file);
+
+    if (!confirm('Confirm your order?\n\nItems: ' + cart.length + '\nTotal: Rs ' + total + '\n\nYour order will be submitted for verification.')) {
+      return;
+    }
+
+    // Submit to Netlify Function
+    fetch('/.netlify/functions/save-order',: ' + cart.length + '\nTotal: Rs ' + total + '\n\nYour order will be submitted for verification.')) {
+      return;
+    }
+
+    // Submit to Netlify Function
+    fetch('/.netlify/functions/save-order', {
+      method: 'POST',
+      body {
+      method: 'POST',
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert('Order placed successfully!\nOrder ID: ' + data.order_id + '\nTotal: Rs ' + total + '\n\n: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert('Order placed successfully!\nOrder ID: ' + data.order_id + '\nTotal: Rs ' + total + '\n\nPlease follow the paymentPlease follow the payment instructions on this page to complete your purchase.');
+        currentUser.ign = ign;
+        currentUser.discord = discord;
+        updateUserDisplay();
+        cart = [];
+        updateCartUI();
+        activatePage('home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        instructions on this page to complete your purchase.');
+        currentUser.ign = ign;
+        currentUser.discord = discord;
+        updateUserDisplay();
+        cart = [];
+        updateCartUI();
+        activatePage('home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        alert('Error placing order: ' + data.error);
+      }
+    })
+    alert('Error placing order: ' + data.error);
+      }
+    })
+    .catch(error => {
+      alert('Network error: ' + error.message);
+    });
+  }
+
+  // ========== ADMIN PANEL (Netlify Functions) ==========
+  function loadAdminOrders() {
+    .catch(error => {
+      alert('Network error: ' + error.message);
+    });
+  }
+
+  // ========== ADMIN PANEL (Netlify Functions) ==========
+  function loadAdminOrders() {
+    if (!isAdmin) return;
+    fetch('/.netlify/functions if (!isAdmin) return;
+    fetch('/.netlify/functions/get-orders')
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          renderAdminOrders(data.orders);
+          updateAdminStats(data.orders);
+        } else {
+          document.getElementById('adminOrdersBody').innerHTML =/get-orders')
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          renderAdminOrders(data.orders);
+          updateAdminStats(data.orders);
+        } else {
+          document.getElementById('adminOrdersBody').innerHTML = '<tr><td colspan="8" style="text-align '<tr><td colspan="8" style="text-align:center; color:#666; padding:30px;">No orders found.</td></tr>';
+        }
+      })
+      .catch(error => {
+        document.getElementById('adminOrdersBody').innerHTML:center; color:#666; padding:30px;">No orders found.</td></tr>';
+        }
+      })
+      .catch(error => {
+        document.getElementById('adminOrdersBody').innerHTML = '<tr><td colspan="8" style="text-align:center; color:#ff666 = '<tr><td colspan="8" style="text-align:center; color:#ff6666; padding:30px;">Error loading orders: ' + error.message + '</td></tr>';
+      });
+  }
+
+  function renderAdminOrders(orders) {
+    const tbody = document.getElementById('adminOrdersBody');
+    if (!orders || orders6; padding:30px;">Error loading orders: ' + error.message + '</td></tr>';
+      });
+  }
+
+  function renderAdminOrders(orders) {
+    const tbody = document.getElementById('adminOrdersBody');
+    if (!orders || orders.length === 0) {
+      tbody.innerHTML =.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#666; padding:30px;">No orders found.</td></tr>';
+      return;
+    }
+    let html = '';
+    orders.forEach(order => {
+      const statusClass = '<tr><td colspan="8" style="text-align:center; color:#666; padding:30px;">No orders found.</td></tr>';
+      return;
+    }
+    let html = '';
+    orders.forEach(order => {
+      const statusClass = 'status-' + order.status;
+      const itemsList = order.items.map(item 'status-' + order.status;
+      const itemsList = order.items.map(item => item.name).join(', ');
+      const proofLink = order.payment_proof || '';
+      html += `
+        <tr>
+          <td><strong>#${order.id}</strong></td>
+          <td>${order.ign}</td => item.name).join(', ');
+      const proofLink = order.payment_proof || '';
+      html += `
+        <tr>
+          <td><strong>#${order.id}</strong></td>
+          <td>${order.ign}</td>
+          <td>${order.discord}</td>
+          <td style="font-size>
+          <td>${order.discord}</td>
+          <td style="font-size:0.8rem;">${itemsList}</td>
+          <td>Rs ${order.total}</td>
+          <td><span class="status-badge ${statusClass}">${order:0.8rem;">${itemsList}</td>
+          <td>Rs ${order.total}</td>
+          <td><span class="status-badge ${statusClass}">${order.status}</span></td>
+          <td>
+            ${proofLink ? `<button class="admin-view-proof" onclick.status}</span></td>
+          <td>
+            ${proofLink ? `<button class="admin-view-proof" onclick="viewProof('${proofLink}')"><i class="fas fa-image"></i> View</button>` : 'No proof'}
+          </td>
+          <td>
+            <select class="admin-status-select" onchange="updateOrderStatus('${order.id}',="viewProof('${proofLink}')"><i class="fas fa-image"></i> View</button>` : 'No proof'}
+          </td>
+          <td>
+            <select class="admin-status-select" onchange="updateOrderStatus('${order.id}', this.value)">
+              <option value=" this.value)">
+              <option value="pending" ${order.status === 'pending' ? 'selected' : ''}>Pending</option>
+              <option value="completed" ${order.status === 'completed' ? 'selected' : ''}>Completed</option>
+              <optionpending" ${order.status === 'pending' ? 'selected' : ''}>Pending</option>
+              <option value="completed" ${order.status === 'completed' ? 'selected' : ''}>Completed</option>
+              <option value="cancelled" ${order value="cancelled" ${order.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+            </select>
+          </td>
+        </tr>
+      `;
+    });
+    tbody.innerHTML = html;
+  }
+
+  function updateAdminStats(orders) {
+    if (!orders) return.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+            </select>
+          </td>
+        </tr>
+      `;
+    });
+    tbody.innerHTML = html;
+  }
+
+  function updateAdminStats(orders) {
+    if (!orders) return;
+    const total = orders.length;
+    const pending =;
+    const total = orders.length;
+    const pending = orders.filter(o => o.status === 'pending').length;
+    const completed = orders.filter(o => o.status === 'completed').length;
+    const revenue = orders.filter(o => o.status === 'completed').reduce((sum, o) orders.filter(o => o.status === 'pending').length;
+    const completed = orders.filter(o => o.status === 'completed').length;
+    const revenue = orders.filter(o => o.status === 'completed').reduce((sum, o) => sum + parseInt(o.total), 0);
+    document.getElementById('statTotal => sum + parseInt(o.total), 0);
+    document.getElementById('statTotalOrders').textContent = total;
+    document.getElementById('statPending').textContent = pending;
+    document.getElementById('statCompleted').textContent = completed;
+    document.getElementById('statRevenue').textContent = 'Rs ' + revenue;
+  }
+
+  function viewProof(proofPath) {
+    const modal = document.getElementByIdOrders').textContent = total;
+    document.getElementById('statPending').textContent = pending;
+    document.getElementById('statCompleted').textContent = completed;
+    document.getElementById('statRevenue').textContent = 'Rs ' + revenue;
+  }
+
+  function viewProof(proofPath) {
+    const modal = document.getElementById('proofModal');
+    const img =('proofModal');
+    const img = document.getElementById('proofModalImage');
+    img.src = proofPath;
+    modal.classList.add('active');
+  }
+
+  function closeProofModal() {
+    document.getElementById('proofModal').classList.remove('active');
+  }
+  document.getElementById('proofModal').addEventListener('click document.getElementById('proofModalImage');
+    img.src = proofPath;
+    modal.classList.add('active');
+  }
+
+  function closeProofModal() {
+    document.getElementById('proofModal').classList.remove('active');
+  }
+  document.getElementById('proofModal').addEventListener('click', function(e) {
+    if (e.target === this) closeProofModal();
+  });
+
+ ', function(e) {
+    if (e.target === this) closeProofModal();
+  });
+
+  function updateOrderStatus(orderId, newStatus) {
+    if (!confirm(' function updateOrderStatus(orderId, newStatus) {
+    if (!confirm('Update order #' + orderId + ' status to "' + newStatus + '"?')) {
+      loadAdminOrders();
+      return;
+    }
+    fetch('/.netlify/functions/update-order', {
+      method: 'Update order #' + orderId + ' status to "' + newStatus + '"?')) {
+      loadAdminOrders();
+      return;
+    }
+    fetch('/.netlify/functions/update-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order_id: orderId, status: newStatus })
+    })
+    .then(response => response.json())
+    .POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order_id: orderId, status: newStatus })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert('Order statusthen(data => {
+      if (data.success) {
+        alert('Order status updated successfully!');
+        loadAdminOrders();
+      } else {
+        alert('Error: ' + data.error);
+      }
+    })
+    .catch(error => {
+      alert('Network error: ' + error.message);
+    });
+  }
+
+  // ========== EVENT BIND updated successfully!');
+        loadAdminOrders();
+      } else {
+        alert('Error: ' + data.error);
+      }
+    })
+    .catch(error => {
+      alert('Network error: ' + error.message);
+    });
+  }
+
+  // ========== EVENT BINDINGS ==========
+  document.getElementById('hamburgerIcon').addEventListener('click', function(eINGS ==========
+  document.getElementById('hamburgerIcon').addEventListener('click', function(e) {
+    e.stopPropagation();
+    document.getElementById('navMenu').classList.toggle('open');
+  });
+  document.addEventListener('click', function(e) {
+    const menu = document.getElementById('navMenu');
+    const hamburger = document.getElementById(') {
+    e.stopPropagation();
+    document.getElementById('navMenu').classList.toggle('open');
+  });
+  document.addEventListener('click', function(e) {
+    const menu = document.getElementById('navMenu');
+    const hamburger = document.getElementById('hamburgerIcon');
+    if (!menu.contains(e.targethamburgerIcon');
+    if (!menu.contains(e.target) && !hamburger.contains(e.target) && menu.classList.contains('open')) {
+      menu.classList.remove('open');
+    }
+  });
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const page = this.getAttribute('data-nav');
+      if) && !hamburger.contains(e.target) && menu.classList.contains('open')) {
+      menu.classList.remove('open');
+    }
+  });
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const page = this.getAttribute('data-nav');
+      if (page) activatePage(page);
+    });
+  });
+  document.getElementById('home (page) activatePage(page);
+    });
+  });
+  document.getElementById('homeLogoClick').addEventListener('click', () => activatePage('home'));
+
+  // ========== PARTICLES ==========
+  (function initParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0LogoClick').addEventListener('click', () => activatePage('home'));
+
+  // ========== PARTICLES ==========
+  (function initParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 70; i++) {
+      const p = document.createElement('; i < 70; i++) {
+      const p = document.createElement('div');
+      p.classList.add('pixel');
+      const s = Math.random() * 6 + 2;
+      p.style.width = s + 'px';
+      p.style.height = s + 'px';
+      p.style.left = Math.random()div');
+      p.classList.add('pixel');
+      const s = Math.random() * 6 + 2;
+      p.style.width = s + 'px';
+      p.style.height = s + 'px';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = Math.random * 100 + '%';
+      p.style.animationDuration = Math.random() * 10 + 5 + 's';
+      p.style.animationDelay = Math.random() * 12 + 's';
+      container.appendChild(p);
+    }
+  })();
+
+  // ========== INIT ==========
+  update() * 10 + 5 + 's';
+      p.style.animationDelay = Math.random() * 12 + 's';
+      container.appendChild(p);
+    }
+  })();
+
+  // ========== INIT ==========
+  updateUserDisplay();
+ UserDisplay();
+  updateCartUI();
+  document.querySelector('.nav-btn[data-nav="home"]').classList.add('active-tab');
+
+  gsap.fromTo(".hero-card", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.8, ease: "back.out( updateCartUI();
+  document.querySelector('.nav-btn[data-nav="home"]').classList.add('active-tab');
+
+  gsap.fromTo(".hero-card", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.8, ease: "back.out(0.3)" });
+  gsap.fromTo(".server-logo-large0.3)" });
+  gsap.fromTo(".server-logo-large", { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, delay: 0.2 });
+  gsap.fromTo(".animated-badge, .hero-card h1, .animated-text,", { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, delay: 0.2 });
+  gsap.fromTo(".animated-badge, .hero-card h1, .animated-text, .server-banner .server-banner, .stats-flex, .ip-container, .home-gallery, .discord-button-main",
+    { opacity: 0, y: 15 }, { opacity: 1, y: 0, stagger: 0.08, duration: 0.5, delay: 0.3 }
+  );
+
+ , .stats-flex, .ip-container, .home-gallery, .discord-button-main",
+    { opacity: 0, y: 15 }, { opacity: 1, y: 0, stagger: 0.08, duration: 0.5, delay: 0.3 }
+  );
+
+  document.getElementById('loginModal document.getElementById('loginModal').addEventListener('click', function(e) {
+    if (e.target === this) closeLoginModal();
+  });
+</script>
+</body>
+</html>
